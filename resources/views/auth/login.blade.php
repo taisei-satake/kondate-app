@@ -44,24 +44,12 @@
             </x-primary-button>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-
         {{-- ▼ ここから追加：新規登録画面への導線 --}}
         <div class="mt-6 pt-4 border-t border-gray-200 text-center">
             <a href="{{ route('register') }}" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium underline">
                 アカウントをお持ちでない方はこちら（新規登録）
             </a>
         </div>
-        
+
     </form>
 </x-guest-layout>
