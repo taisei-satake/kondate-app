@@ -1,4 +1,4 @@
-FROM php:8.6-apache
+FROM php:8.5-apache
 
 # 必要なLinuxパッケージとPHP拡張（MySQL/PostgreSQL接続用など）をインストール
 RUN apt-get update && apt-get install -y \
@@ -12,14 +12,15 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
     && a2enmod rewrite
 
-# Node.js と Composer をインストール
+# Node.js (v22 LTS) と Composer をインストール
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-RUN curl -fsSL https://nodesource.com | bash - && apt-get install -y nodejs
+RUN curl -fsSL https://nodesource.com | bash - \
+    && apt-get install -y nodejs
 
 WORKDIR /var/www/html
 COPY . .
 
-# 依存パッケージのインストールとフロントエンド（Tailwind CSS等）の本番ビルド
+# 依存パッケージのインストールとフロントエンドの本番ビルド
 RUN composer install --no-dev --optimize-autoloader \
     && npm install \
     && npm run build
