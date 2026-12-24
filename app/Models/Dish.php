@@ -5,21 +5,28 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Dish extends Model
 {
+    protected $fillable = [
+        'user_id',
+        'name',
+        'category',
+        'recipe_url',
+        'memo',
+    ];
+    
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class)
+        return $this->belongsTo(User::class);
     }
 
     public function cookingLogs(): HasMany
     {
-        return $this->hasMany(cookingLogs::class)
+        return $this->hasMany(CookingLog::class);
     }
 
     public function latestCookingLog(): HasOne
