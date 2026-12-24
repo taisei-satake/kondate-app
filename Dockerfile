@@ -14,8 +14,8 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 
 # Node.js (v22 LTS) と Composer をインストール
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-RUN curl -fsSL https://nodesource.com | bash - \
-    && apt-get install -y nodejs
+COPY --from=node:22-slim /usr/local/bin /usr/local/bin
+COPY --from=node:22-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 
 WORKDIR /var/www/html
 COPY . .
