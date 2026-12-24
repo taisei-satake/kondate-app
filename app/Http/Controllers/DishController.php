@@ -3,20 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dish;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DishController extends Controller
 {
     // 料理一覧（しばらく作っていない順）
-    public function index()
+    public function index(): View
     {
+        $subQuery = 'SELECT MAX(cooked_at) FROM cooking_logs WHERE cooking_logs.dish_id = dishes.id';
+
         $dishes = Auth::user()->dishes()
             ->with('latestCookingLog')
             ->withMax('cookingLogs', 'cooked_at')
-            // 未調理（NULL）を最上位にし、その後は最終調理日が古い順（昇順）に並べる
-            ->orderByRaw('cooking_logs_max_cooked_at IS NULL DESC')
-            ->orderBy('cooking_logs_max_cooked_at', 'asc')
+            ->orderByRaw("CASE WHEN ({$subQuery}) IS NULL THEN 0 ELSE 1 END ASC")
+            ->orderByRaw("({$subQuery}) ASC")
             ->orderBy('created_at', 'desc')
             ->get();
 
