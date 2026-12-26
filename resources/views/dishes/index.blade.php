@@ -4,10 +4,16 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 料理リスト（しばらく作っていない順）
             </h2>
-            <a href="{{ route('dishes.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition">
-                ＋ 料理を追加
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('dishes.index', $showAllDishes ? [] : ['all' => 1]) }}"
+                   class="inline-flex items-center rounded-md border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-100">
+                    {{ $showAllDishes ? '現在の季節に絞る' : '季節外も含めてすべて表示' }}
+                </a>
+                <a href="{{ route('dishes.create') }}"
+                   class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition">
+                    ＋ 料理を追加
+                </a>
+            </div>
         </div>
     </x-slot>
 
@@ -23,7 +29,9 @@
 
             @if ($dishes->isEmpty())
                 <div class="bg-white p-8 rounded-lg shadow-sm text-center text-gray-500">
-                    <p class="mb-4">まだ料理が登録されていません。</p>
+                    <p class="mb-4">
+                        {{ $showAllDishes ? 'まだ料理が登録されていません。' : '現在の季節に合う料理がありません。' }}
+                    </p>
                     <a href="{{ route('dishes.create') }}" class="text-indigo-600 hover:underline font-medium">
                         最初の料理を登録する →
                     </a>
@@ -55,6 +63,18 @@
                                             {{ $dish->category }}
                                         </span>
                                     @endif
+
+                                    @php
+                                        $seasons = collect([
+                                            '春' => $dish->is_spring,
+                                            '夏' => $dish->is_summer,
+                                            '秋' => $dish->is_autumn,
+                                            '冬' => $dish->is_winter,
+                                        ])->filter()->keys();
+                                    @endphp
+                                    <span class="px-2 py-0.5 text-xs rounded bg-teal-50 text-teal-800 border border-teal-200">
+                                        {{ $seasons->isEmpty() ? '通年' : $seasons->join('・') }}
+                                    </span>
                                 </div>
 
                                 {{-- 料理名 --}}
@@ -77,8 +97,8 @@
                                 @endif
                             </div>
 
-                            {{-- ワンタップ記録ボタン --}}
-                            <div class="shrink-0">
+                            {{-- 調理記録 --}}
+                            <div class="shrink-0 space-y-2">
                                 <form method="POST" action="{{ route('dishes.cooked', $dish) }}">
                                     @csrf
                                     <button type="submit"
@@ -86,6 +106,20 @@
                                         🍳 今日作った！
                                     </button>
                                 </form>
+                                <form method="POST" action="{{ route('dishes.cooked', $dish) }}" class="flex items-center gap-2">
+                                    @csrf
+                                    <label for="cooked_at_{{ $dish->id }}" class="sr-only">{{ $dish->name }}の調理日</label>
+                                    <input type="date" name="cooked_at" id="cooked_at_{{ $dish->id }}"
+                                           value="{{ old('cooked_at', now()->toDateString()) }}"
+                                           class="min-w-0 rounded-md border-stone-300 text-sm text-stone-700 shadow-sm focus:border-teal-600 focus:ring-teal-600">
+                                    <button type="submit"
+                                            class="shrink-0 rounded-md border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50">
+                                        日付を記録
+                                    </button>
+                                </form>
+                                @error('cooked_at')
+                                    <p class="text-sm text-red-600">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
                     @endforeach

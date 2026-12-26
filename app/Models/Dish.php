@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -17,8 +17,22 @@ class Dish extends Model
         'category',
         'recipe_url',
         'memo',
+        'is_spring',
+        'is_summer',
+        'is_autumn',
+        'is_winter',
     ];
-    
+
+    protected function casts(): array
+    {
+        return [
+            'is_spring' => 'boolean',
+            'is_summer' => 'boolean',
+            'is_autumn' => 'boolean',
+            'is_winter' => 'boolean',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -36,8 +50,8 @@ class Dish extends Model
 
     protected function daysSinceLastCooked(): Attribute
     {
-        return Attribute::get(function(): ?int {
-            if (!$this->latestCookingLog) {
+        return Attribute::get(function (): ?int {
+            if (! $this->latestCookingLog) {
                 return null;
             }
 

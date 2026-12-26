@@ -41,6 +41,27 @@
                         @enderror
                     </div>
 
+                    {{-- 季節 --}}
+                    <fieldset>
+                        <legend class="block text-sm font-medium text-gray-700">
+                            季節（任意・複数選択可）
+                        </legend>
+                        <p class="mt-1 text-xs text-stone-500">選択しない場合は通年の料理として登録されます。</p>
+                        <div class="mt-2 flex flex-wrap gap-3">
+                            @foreach (['is_spring' => '春', 'is_summer' => '夏', 'is_autumn' => '秋', 'is_winter' => '冬'] as $field => $season)
+                                <label for="{{ $field }}" class="inline-flex items-center gap-2 rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-700">
+                                    <input type="checkbox" name="{{ $field }}" id="{{ $field }}" value="1"
+                                           @checked(old($field))
+                                           class="rounded border-stone-300 text-teal-700 shadow-sm focus:ring-teal-600">
+                                    {{ $season }}
+                                </label>
+                                @error($field)
+                                    <p class="basis-full text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            @endforeach
+                        </div>
+                    </fieldset>
+
                     {{-- 参考レシピURL --}}
                     <div>
                         <label for="recipe_url" class="block text-sm font-medium text-gray-700">

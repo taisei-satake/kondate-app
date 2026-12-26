@@ -1,0 +1,191 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Dish;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class DishFeaturesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public static function monthsAndSeasons(): array
+    {
+        return [
+            'january is winter' => [1, 'is_winter', 'is_autumn'],
+            'february is winter' => [2, 'is_winter', 'is_autumn'],
+            'march is spring' => [3, 'is_spring', 'is_winter'],
+            'april is spring' => [4, 'is_spring', 'is_winter'],
+            'may is spring' => [5, 'is_spring', 'is_summer'],
+            'june is summer' => [6, 'is_summer', 'is_spring'],
+            'july is summer' => [7, 'is_summer', 'is_spring'],
+            'august is summer' => [8, 'is_summer', 'is_autumn'],
+            'september is autumn' => [9, 'is_autumn', 'is_summer'],
+            'october is autumn' => [10, 'is_autumn', 'is_summer'],
+            'november is autumn' => [11, 'is_autumn', 'is_winter'],
+            'december is winter' => [12, 'is_winter', 'is_autumn'],
+        ];
+    }
+
+    #[DataProvider('monthsAndSeasons')]
+    public function test_default_list_includes_current_season_and_year_round_dishes(
+        int $month,
+        string $currentSeason,
+        string $otherSeason,
+    ): void {
+        $this->travelTo(now()->setDate(2026, $month, 15)->startOfDay());
+        $user = User::factory()->create();
+        $currentDish = $this->createDish($user, 'Current season', [$currentSeason => true]);
+        $otherDish = $this->createDish($user, 'Other season', [$otherSeason => true]);
+        $yearRoundDish = $this->createDish($user, 'Year round');
+
+        $this->actingAs($user)
+            ->get(route('dishes.index'))
+            ->assertOk()
+            ->assertSeeText($currentDish->name)
+            ->assertSeeText($yearRoundDish->name)
+            ->assertDontSeeText($otherDish->name);
+    }
+
+    public function test_all_query_parameter_includes_dishes_outside_the_current_season(): void
+    {
+        $this->travelTo('2026-04-15');
+        $user = User::factory()->create();
+        $summerDish = $this->createDish($user, 'Summer dish', ['is_summer' => true]);
+
+        $this->actingAs($user)
+            ->get(route('dishes.index'))
+            ->assertDontSeeText($summerDish->name);
+
+        $this->get(route('dishes.index', ['all' => 1]))
+            ->assertOk()
+            ->assertSeeText($summerDish->name)
+            ->assertSee('現在の季節に絞る');
+    }
+
+    public function test_store_saves_multiple_selected_seasons(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('dishes.store'), [
+            'name' => '季節料理',
+            'is_autumn' => '1',
+            'is_winter' => '1',
+        ]);
+
+        $response->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseHas('dishes', [
+            'user_id' => $user->id,
+            'name' => '季節料理',
+            'is_spring' => false,
+            'is_summer' => false,
+            'is_autumn' => true,
+            'is_winter' => true,
+        ]);
+    }
+
+    public function test_store_defaults_unselected_seasons_to_false(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('dishes.store'), ['name' => '通年料理'])
+            ->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseHas('dishes', [
+            'user_id' => $user->id,
+            'name' => '通年料理',
+            'is_spring' => false,
+            'is_summer' => false,
+            'is_autumn' => false,
+            'is_winter' => false,
+        ]);
+    }
+
+    public function test_record_cooked_saves_the_submitted_date(): void
+    {
+        $this->travelTo('2026-12-26');
+        $dish = $this->createDish(User::factory()->create(), '日付指定の料理');
+
+        $response = $this->actingAs($dish->user)->post(route('dishes.cooked', $dish), [
+            'cooked_at' => '2026-04-12',
+        ]);
+
+        $response->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseHas('cooking_logs', [
+            'dish_id' => $dish->id,
+            'cooked_at' => '2026-04-12',
+        ]);
+    }
+
+    public function test_record_cooked_defaults_to_today_when_date_is_omitted(): void
+    {
+        $this->travelTo('2026-12-26');
+        $dish = $this->createDish(User::factory()->create(), '今日の料理');
+
+        $this->actingAs($dish->user)
+            ->post(route('dishes.cooked', $dish))
+            ->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseHas('cooking_logs', [
+            'dish_id' => $dish->id,
+            'cooked_at' => '2026-12-26',
+        ]);
+    }
+
+    public function test_record_cooked_rejects_an_invalid_date_without_creating_a_log(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '日付検証の料理');
+
+        $this->actingAs($dish->user)
+            ->from(route('dishes.index'))
+            ->post(route('dishes.cooked', $dish), ['cooked_at' => 'not-a-date'])
+            ->assertSessionHasErrors('cooked_at')
+            ->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseCount('cooking_logs', 0);
+    }
+
+    public function test_index_displays_season_badges_and_date_record_form(): void
+    {
+        $this->travelTo('2026-12-26');
+        $user = User::factory()->create();
+        $this->createDish($user, '秋冬料理', ['is_autumn' => true, 'is_winter' => true]);
+        $this->createDish($user, '通年料理');
+
+        $this->actingAs($user)
+            ->get(route('dishes.index', ['all' => 1]))
+            ->assertOk()
+            ->assertSeeText('秋・冬')
+            ->assertSeeText('通年')
+            ->assertSee('type="date"', false)
+            ->assertSee('value="2026-12-26"', false);
+    }
+
+    public function test_user_cannot_record_cooking_for_another_users_dish(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '他人の料理');
+        $anotherUser = User::factory()->create();
+
+        $this->actingAs($anotherUser)
+            ->post(route('dishes.cooked', $dish), ['cooked_at' => '2026-04-12'])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('cooking_logs', 0);
+    }
+
+    private function createDish(User $user, string $name, array $attributes = []): Dish
+    {
+        return $user->dishes()->create(array_merge([
+            'name' => $name,
+            'is_spring' => false,
+            'is_summer' => false,
+            'is_autumn' => false,
+            'is_winter' => false,
+        ], $attributes));
+    }
+}
