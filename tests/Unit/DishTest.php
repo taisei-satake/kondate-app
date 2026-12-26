@@ -46,6 +46,15 @@ class DishTest extends TestCase
         $this->assertSame(3, $dish->days_since_last_cooked);
     }
 
+    public function test_days_since_last_cooked_returns_negative_one_for_a_cooking_log_tomorrow(): void
+    {
+        $this->travelTo('2026-04-15');
+        $dish = $this->createDish(User::factory()->create(), '明日調理予定');
+        $dish->cookingLogs()->create(['cooked_at' => '2026-04-16']);
+
+        $this->assertSame(-1, $dish->days_since_last_cooked);
+    }
+
     #[DataProvider('monthsAndSeasons')]
     public function test_current_season_scope_includes_matching_and_year_round_dishes(
         int $month,

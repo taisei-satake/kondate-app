@@ -59,7 +59,7 @@ class Dish extends Model
 
             return (int) Carbon::parse($this->latestCookingLog->cooked_at)
                 ->startOfDay()
-                ->diffInDays(Carbon::today());
+                ->diffInDays(Carbon::today(), false);
         });
     }
 

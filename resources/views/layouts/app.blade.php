@@ -18,7 +18,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+        <div class="min-h-screen bg-gray-100 pb-16">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -35,5 +35,19 @@
                 {{ $slot }}
             </main>
         </div>
+        <footer class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white">
+            <nav class="mx-auto flex max-w-4xl items-center justify-around px-4 py-2" aria-label="フッターメニュー">
+                <a href="{{ route('dishes.index') }}"
+                   @if (request()->routeIs('dishes.index')) aria-current="page" @endif
+                   class="rounded-md px-4 py-2 text-sm font-semibold {{ request()->routeIs('dishes.index') ? 'bg-teal-50 text-teal-800' : 'text-stone-600 hover:bg-stone-50' }}">
+                    料理一覧
+                </a>
+                <a href="{{ route('calendar.index') }}"
+                   @if (request()->routeIs('calendar.index')) aria-current="page" @endif
+                   class="rounded-md px-4 py-2 text-sm font-semibold {{ request()->routeIs('calendar.index') ? 'bg-teal-50 text-teal-800' : 'text-stone-600 hover:bg-stone-50' }}">
+                    自炊カレンダー
+                </a>
+            </nav>
+        </footer>
     </body>
 </html>

@@ -51,9 +51,13 @@
                                         <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                                             今日作りました
                                         </span>
+                                    @elseif ($dish->days_since_last_cooked < 0)
+                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                                            調理：{{ abs($dish->days_since_last_cooked) }}日後
+                                        </span>
                                     @else
                                         <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 border border-stone-200">
-                                            最終調理：{{ $dish->days_since_last_cooked }}日前
+                                            調理：{{ $dish->days_since_last_cooked }}日前
                                         </span>
                                     @endif
 
@@ -78,9 +82,15 @@
                                 </div>
 
                                 {{-- 料理名 --}}
-                                <h3 class="text-lg font-bold text-gray-900">
-                                    {{ $dish->name }}
-                                </h3>
+                                <div class="flex items-center gap-3">
+                                    <h3 class="text-lg font-bold text-gray-900">
+                                        {{ $dish->name }}
+                                    </h3>
+                                    <a href="{{ route('dishes.edit', $dish) }}"
+                                       class="text-sm font-medium text-indigo-600 hover:underline">
+                                        編集
+                                    </a>
+                                </div>
 
                                 {{-- メモ・レシピURL --}}
                                 @if ($dish->memo)

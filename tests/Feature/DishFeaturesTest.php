@@ -169,6 +169,23 @@ class DishFeaturesTest extends TestCase
             ->assertSee('value="2026-12-26"', false);
     }
 
+    public function test_index_displays_future_and_past_cooking_dates_without_negative_days(): void
+    {
+        $this->travelTo('2026-12-14');
+        $user = User::factory()->create();
+        $pastDish = $this->createDish($user, '過去の料理');
+        $futureDish = $this->createDish($user, '予定の料理');
+        $pastDish->cookingLogs()->create(['cooked_at' => '2026-12-13']);
+        $futureDish->cookingLogs()->create(['cooked_at' => '2026-12-15']);
+
+        $this->actingAs($user)
+            ->get(route('dishes.index', ['all' => 1]))
+            ->assertOk()
+            ->assertSeeText('調理：1日前')
+            ->assertSeeText('調理：1日後')
+            ->assertDontSeeText('最終調理');
+    }
+
     public function test_user_cannot_record_cooking_for_another_users_dish(): void
     {
         $dish = $this->createDish(User::factory()->create(), '他人の料理');
@@ -179,6 +196,73 @@ class DishFeaturesTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseCount('cooking_logs', 0);
+    }
+
+    public function test_owner_can_open_dish_edit_form_with_existing_values(): void
+    {
+        $user = User::factory()->create();
+        $dish = $this->createDish($user, '編集前の料理', [
+            'category' => '肉料理',
+            'memo' => 'メモ',
+            'is_spring' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dishes.edit', $dish))
+            ->assertOk()
+            ->assertSee('編集前の料理')
+            ->assertSee('value="肉料理"', false)
+            ->assertSee('メモ');
+    }
+
+    public function test_owner_can_update_dish_details(): void
+    {
+        $user = User::factory()->create();
+        $dish = $this->createDish($user, '編集前の料理');
+
+        $this->actingAs($user)
+            ->put(route('dishes.update', $dish), [
+                'name' => '編集後の料理',
+                'category' => '魚料理',
+                'memo' => '更新したメモ',
+                'is_summer' => '1',
+            ])
+            ->assertRedirect(route('dishes.index'))
+            ->assertSessionHas('status', '料理を更新しました！');
+
+        $this->assertDatabaseHas('dishes', [
+            'id' => $dish->id,
+            'name' => '編集後の料理',
+            'category' => '魚料理',
+            'memo' => '更新したメモ',
+            'is_spring' => false,
+            'is_summer' => true,
+        ]);
+    }
+
+    public function test_user_cannot_open_another_users_dish_edit_form(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '他人の料理');
+        $anotherUser = User::factory()->create();
+
+        $this->actingAs($anotherUser)
+            ->get(route('dishes.edit', $dish))
+            ->assertForbidden();
+    }
+
+    public function test_user_cannot_update_another_users_dish(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '他人の料理');
+        $anotherUser = User::factory()->create();
+
+        $this->actingAs($anotherUser)
+            ->put(route('dishes.update', $dish), ['name' => '不正な更新'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('dishes', [
+            'id' => $dish->id,
+            'name' => '他人の料理',
+        ]);
     }
 
     private function createDish(User $user, string $name, array $attributes = []): Dish

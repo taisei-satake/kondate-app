@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CookingLogController;
 use App\Http\Controllers\DishController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -10,10 +11,15 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    Route::resource('dishes', DishController::class)->only(['index', 'create', 'store']);
+    Route::resource('dishes', DishController::class)->only([
+        'index', 'create', 'store', 'edit', 'update',
+    ]);
 
     // 「今日作った！」の記録用カスタムルート
     Route::post('/dishes/{dish}/cooked', [DishController::class, 'recordCooked'])->name('dishes.cooked');
+    Route::get('/calendar', [CookingLogController::class, 'index'])->name('calendar.index');
+    Route::delete('/cooking-logs/{cookingLog}', [CookingLogController::class, 'destroy'])
+        ->name('dishes.cooking-logs.destroy');
 
     Route::get('/dashboard', function () {
         return to_route('dishes.index');

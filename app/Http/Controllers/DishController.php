@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dish;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class DishController extends Controller
     {
         $subQuery = 'SELECT MAX(cooked_at) FROM cooking_logs WHERE cooking_logs.dish_id = dishes.id';
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         $dishesQuery = $user->dishes();
 
@@ -43,31 +44,32 @@ class DishController extends Controller
         return view('dishes.create');
     }
 
+    public function edit(Dish $dish): View
+    {
+        abort_if($dish->user_id !== Auth::id(), 403);
+
+        return view('dishes.edit', ['dish' => $dish]);
+    }
+
     // 新規登録処理
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:50'],
-            'recipe_url' => ['nullable', 'url', 'max:1000'],
-            'memo' => ['nullable', 'string', 'max:2000'],
-            'is_spring' => ['sometimes', 'boolean'],
-            'is_summer' => ['sometimes', 'boolean'],
-            'is_autumn' => ['sometimes', 'boolean'],
-            'is_winter' => ['sometimes', 'boolean'],
-        ]);
-
-        $validated += array_fill_keys(
-            ['is_spring', 'is_summer', 'is_autumn', 'is_winter'],
-            false,
-        );
-
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
-        $user->dishes()->create($validated);
+        $user->dishes()->create($this->validatedDishAttributes($request));
 
         return redirect()->route('dishes.index')
             ->with('status', '料理を登録しました！');
+    }
+
+    public function update(Request $request, Dish $dish): RedirectResponse
+    {
+        abort_if($dish->user_id !== Auth::id(), 403);
+
+        $dish->update($this->validatedDishAttributes($request));
+
+        return redirect()->route('dishes.index')
+            ->with('status', '料理を更新しました！');
     }
 
     // 「今日作った！」ワンタップ記録処理
@@ -86,5 +88,36 @@ class DishController extends Controller
 
         return redirect()->route('dishes.index')
             ->with('status', "「{$dish->name}」の調理を記録しました！");
+    }
+
+    /**
+     * @return array{
+     *     name: string,
+     *     category?: string|null,
+     *     recipe_url?: string|null,
+     *     memo?: string|null,
+     *     is_spring?: bool|string,
+     *     is_summer?: bool|string,
+     *     is_autumn?: bool|string,
+     *     is_winter?: bool|string
+     * }
+     */
+    private function validatedDishAttributes(Request $request): array
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:50'],
+            'recipe_url' => ['nullable', 'url', 'max:1000'],
+            'memo' => ['nullable', 'string', 'max:2000'],
+            'is_spring' => ['sometimes', 'boolean'],
+            'is_summer' => ['sometimes', 'boolean'],
+            'is_autumn' => ['sometimes', 'boolean'],
+            'is_winter' => ['sometimes', 'boolean'],
+        ]);
+
+        return $validated + array_fill_keys(
+            ['is_spring', 'is_summer', 'is_autumn', 'is_winter'],
+            false,
+        );
     }
 }
