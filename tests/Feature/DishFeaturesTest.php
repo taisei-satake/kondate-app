@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CookingLog;
 use App\Models\Dish;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,10 +117,11 @@ class DishFeaturesTest extends TestCase
 
         $response->assertRedirect(route('dishes.index'));
 
-        $this->assertDatabaseHas('cooking_logs', [
-            'dish_id' => $dish->id,
-            'cooked_at' => '2026-04-12',
-        ]);
+        $cookingLog = CookingLog::query()
+            ->where('dish_id', $dish->id)
+            ->firstOrFail();
+
+        $this->assertSame('2026-04-12', $cookingLog->cooked_at->toDateString());
     }
 
     public function test_record_cooked_defaults_to_today_when_date_is_omitted(): void
@@ -131,10 +133,11 @@ class DishFeaturesTest extends TestCase
             ->post(route('dishes.cooked', $dish))
             ->assertRedirect(route('dishes.index'));
 
-        $this->assertDatabaseHas('cooking_logs', [
-            'dish_id' => $dish->id,
-            'cooked_at' => '2026-12-26',
-        ]);
+        $cookingLog = CookingLog::query()
+            ->where('dish_id', $dish->id)
+            ->firstOrFail();
+
+        $this->assertSame('2026-12-26', $cookingLog->cooked_at->toDateString());
     }
 
     public function test_record_cooked_rejects_an_invalid_date_without_creating_a_log(): void
