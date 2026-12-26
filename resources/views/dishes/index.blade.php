@@ -36,15 +36,15 @@
                                 <div class="flex items-center gap-2 flex-wrap">
                                     {{-- 経過日数バッジ --}}
                                     @if (is_null($dish->days_since_last_cooked))
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">
+                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                                             まだ作っていません
                                         </span>
                                     @elseif ($dish->days_since_last_cooked === 0)
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                                             今日作りました
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-stone-100 text-stone-700 border border-stone-200">
                                             最終調理：{{ $dish->days_since_last_cooked }}日前
                                         </span>
                                     @endif
@@ -82,7 +82,7 @@
                                 <form method="POST" action="{{ route('dishes.cooked', $dish) }}">
                                     @csrf
                                     <button type="submit"
-                                            class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
+                                            class="w-full sm:w-auto px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
                                         🍳 今日作った！
                                     </button>
                                 </form>

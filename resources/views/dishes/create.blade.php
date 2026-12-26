@@ -74,7 +74,7 @@
                             キャンセル
                         </a>
                         <button type="submit"
-                                class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-md shadow-sm transition cursor-pointer">
+                                class="px-5 py-2 bg-stone-700 hover:bg-stone-800 text-white text-sm font-semibold rounded-md shadow-sm transition cursor-pointer">
                             登録する
                         </button>
                     </div>

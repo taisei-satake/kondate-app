@@ -4,7 +4,7 @@
   "start_url": "/dishes",
   "display": "standalone",
   "background_color": "#f3f4f6",
-  "theme_color": "#4f46e5",
+  "theme_color": "#44403c",
   "icons": [
     {
       "src": "/icon-192.png",
