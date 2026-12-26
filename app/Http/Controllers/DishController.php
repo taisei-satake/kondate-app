@@ -15,7 +15,9 @@ class DishController extends Controller
     {
         $subQuery = 'SELECT MAX(cooked_at) FROM cooking_logs WHERE cooking_logs.dish_id = dishes.id';
 
-        $dishesQuery = Auth::user()->dishes();
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $dishesQuery = $user->dishes();
 
         if (! $request->boolean('all')) {
             $dishesQuery->currentSeason();
@@ -60,7 +62,9 @@ class DishController extends Controller
             false,
         );
 
-        Auth::user()->dishes()->create($validated);
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $user->dishes()->create($validated);
 
         return redirect()->route('dishes.index')
             ->with('status', '料理を登録しました！');
