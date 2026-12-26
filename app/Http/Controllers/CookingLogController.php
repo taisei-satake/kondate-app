@@ -16,7 +16,8 @@ class CookingLogController extends Controller
         $endDate = today()->addDays(7);
         $logsByDate = CookingLog::query()
             ->whereHas('dish', fn (Builder $query) => $query->where('user_id', Auth::id()))
-            ->whereBetween('cooked_at', [$startDate->toDateString(), $endDate->toDateString()])
+            ->whereDate('cooked_at', '>=', $startDate->toDateString())
+            ->whereDate('cooked_at', '<=', $endDate->toDateString())
             ->with('dish')
             ->orderBy('cooked_at')
             ->orderBy('id')
