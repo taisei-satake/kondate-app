@@ -18,22 +18,7 @@ class DishController extends Controller
         $dishesQuery = Auth::user()->dishes();
 
         if (! $request->boolean('all')) {
-            $season = match (now()->month) {
-                3, 4, 5 => 'is_spring',
-                6, 7, 8 => 'is_summer',
-                9, 10, 11 => 'is_autumn',
-                default => 'is_winter',
-            };
-
-            $dishesQuery->where(function ($query) use ($season) {
-                $query->where($season, true)
-                    ->orWhere(function ($query) {
-                        $query->where('is_spring', false)
-                            ->where('is_summer', false)
-                            ->where('is_autumn', false)
-                            ->where('is_winter', false);
-                    });
-            });
+            $dishesQuery->currentSeason();
         }
 
         $dishes = $dishesQuery

@@ -17,16 +17,16 @@ class DishFeaturesTest extends TestCase
         return [
             'january is winter' => [1, 'is_winter', 'is_autumn'],
             'february is winter' => [2, 'is_winter', 'is_autumn'],
-            'march is spring' => [3, 'is_spring', 'is_winter'],
+            'march is winter' => [3, 'is_winter', 'is_spring'],
             'april is spring' => [4, 'is_spring', 'is_winter'],
             'may is spring' => [5, 'is_spring', 'is_summer'],
-            'june is summer' => [6, 'is_summer', 'is_spring'],
+            'june is spring' => [6, 'is_spring', 'is_summer'],
             'july is summer' => [7, 'is_summer', 'is_spring'],
             'august is summer' => [8, 'is_summer', 'is_autumn'],
-            'september is autumn' => [9, 'is_autumn', 'is_summer'],
+            'september is summer' => [9, 'is_summer', 'is_autumn'],
             'october is autumn' => [10, 'is_autumn', 'is_summer'],
             'november is autumn' => [11, 'is_autumn', 'is_winter'],
-            'december is winter' => [12, 'is_winter', 'is_autumn'],
+            'december is autumn' => [12, 'is_autumn', 'is_winter'],
         ];
     }
 

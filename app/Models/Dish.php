@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,6 +60,27 @@ class Dish extends Model
             return (int) Carbon::parse($this->latestCookingLog->cooked_at)
                 ->startOfDay()
                 ->diffInDays(Carbon::today());
+        });
+    }
+
+    #[Scope]
+    protected function currentSeason(Builder $query): void
+    {
+        $season = match (now()->month) {
+            4, 5, 6 => 'is_spring',
+            7, 8, 9 => 'is_summer',
+            10, 11, 12 => 'is_autumn',
+            default => 'is_winter',
+        };
+
+        $query->where(function (Builder $query) use ($season): void {
+            $query->where($season, true)
+                ->orWhere(function (Builder $query): void {
+                    $query->where('is_spring', false)
+                        ->where('is_summer', false)
+                        ->where('is_autumn', false)
+                        ->where('is_winter', false);
+                });
         });
     }
 }
