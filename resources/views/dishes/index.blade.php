@@ -1,16 +1,16 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <h2 class="font-semibold text-lg text-gray-800 leading-tight sm:text-xl">
                 料理リスト（しばらく作っていない順）
             </h2>
-            <div class="flex items-center gap-2">
+            <div class="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
                 <a href="{{ route('dishes.index', $showAllDishes ? [] : ['all' => 1]) }}"
-                   class="inline-flex items-center rounded-md border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-100">
+                   class="inline-flex w-full items-center justify-center whitespace-nowrap rounded-md border border-stone-300 bg-stone-50 px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 sm:w-auto">
                     {{ $showAllDishes ? '現在の季節に絞る' : '季節外も含めてすべて表示' }}
                 </a>
                 <a href="{{ route('dishes.create') }}"
-                   class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition">
+                   class="inline-flex w-full items-center justify-center whitespace-nowrap rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-indigo-700 sm:w-auto">
                     ＋ 料理を追加
                 </a>
             </div>
