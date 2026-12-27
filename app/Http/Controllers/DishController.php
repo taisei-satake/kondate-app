@@ -36,7 +36,7 @@ class DishController extends Controller
 
         $todaysMenu = CookingLog::query()
             ->whereHas('dish', fn (Builder $query) => $query->where('user_id', $user->id))
-            ->where('cooked_at', today()->toDateString())
+            ->whereDate('cooked_at', today()->toDateString())
             ->with('dish')
             ->orderBy('id')
             ->get();
@@ -93,7 +93,13 @@ class DishController extends Controller
         ]);
 
         $cookedAt = $validated['cooked_at'] ?? today()->toDateString();
-        $cookingLog = $dish->cookingLogs()->firstOrCreate(['cooked_at' => $cookedAt]);
+        $cookingLog = $dish->cookingLogs()
+            ->whereDate('cooked_at', $cookedAt)
+            ->first();
+
+        if ($cookingLog === null) {
+            $cookingLog = $dish->cookingLogs()->create(['cooked_at' => $cookedAt]);
+        }
 
         $status = $cookingLog->wasRecentlyCreated
             ? "「{$dish->name}」の調理日を登録しました！"
