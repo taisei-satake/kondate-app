@@ -2,7 +2,7 @@
 
 「今日何作ろう？」を解決する、調理履歴管理Webアプリケーション（PWA対応）です。
 
-- **公開URL**: https://onrender.com
+- **公開URL**: https://kondate-app-891c.onrender.com
 - **テスト用アカウント**: 画面の「新規登録（Register）」より任意のメールアドレス（架空可）ですぐにお試しいただけます。
 
 ---
