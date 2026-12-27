@@ -40,13 +40,11 @@ class DishController extends Controller
             ->with('dish')
             ->orderBy('id')
             ->get();
-        $todaysMenuDishIds = $todaysMenu->pluck('dish_id')->all();
 
         return view('dishes.index', [
             'dishes' => $dishes,
             'showAllDishes' => $request->boolean('all'),
             'todaysMenu' => $todaysMenu,
-            'todaysMenuDishIds' => $todaysMenuDishIds,
         ]);
     }
 
@@ -84,21 +82,6 @@ class DishController extends Controller
             ->with('status', '料理を更新しました！');
     }
 
-    public function addToTodayMenu(Dish $dish): RedirectResponse
-    {
-        abort_if($dish->user_id !== Auth::id(), 403);
-
-        $cookingLog = $dish->cookingLogs()->firstOrCreate([
-            'cooked_at' => today()->toDateString(),
-        ]);
-
-        $status = $cookingLog->wasRecentlyCreated
-            ? "「{$dish->name}」を今日の献立に追加しました！"
-            : "「{$dish->name}」は今日の献立に登録済みです。";
-
-        return redirect()->route('dishes.index')->with('status', $status);
-    }
-
     // 調理日の記録処理
     public function recordCooked(Request $request, Dish $dish): RedirectResponse
     {
@@ -109,12 +92,14 @@ class DishController extends Controller
             'cooked_at' => ['nullable', 'date'],
         ]);
 
-        $dish->cookingLogs()->create([
-            'cooked_at' => $validated['cooked_at'] ?? now()->toDateString(),
-        ]);
+        $cookedAt = $validated['cooked_at'] ?? today()->toDateString();
+        $cookingLog = $dish->cookingLogs()->firstOrCreate(['cooked_at' => $cookedAt]);
 
-        return redirect()->route('dishes.index')
-            ->with('status', "「{$dish->name}」の調理を記録しました！");
+        $status = $cookingLog->wasRecentlyCreated
+            ? "「{$dish->name}」の調理日を登録しました！"
+            : "「{$dish->name}」は選択した日付ですでに登録されています。";
+
+        return redirect()->route('dishes.index')->with('status', $status);
     }
 
     /**

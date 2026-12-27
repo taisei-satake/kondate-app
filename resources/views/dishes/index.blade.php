@@ -21,11 +21,7 @@
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-4">
 
             {{-- 完了メッセージ（フラッシュメッセージ） --}}
-            @if (session('status'))
-                <div class="p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg shadow-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+            <x-flash-message />
 
             <section aria-labelledby="todays-menu-heading" class="rounded-lg border border-gray-100 bg-white p-5 shadow-sm">
                 <h3 id="todays-menu-heading" class="mb-2 flex items-center justify-between text-lg font-bold text-gray-900">
@@ -126,45 +122,28 @@
                                 </div>
 
                                 {{-- 料理名 --}}
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <div class="flex items-center gap-3">
-                                    <h3 class="text-lg font-bold text-gray-900">
-                                        {{ $dish->name }}
-                                    </h3>
-                                    <a href="{{ route('dishes.edit', $dish) }}"
-                                       class="text-sm font-medium text-indigo-600 hover:underline">
-                                        編集
-                                    </a>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-3">
+                                        <h3 class="text-lg font-bold text-gray-900">
+                                            {{ $dish->name }}
+                                        </h3>
+                                        <a href="{{ route('dishes.edit', $dish) }}"
+                                           class="text-sm font-medium text-indigo-600 hover:underline">
+                                            編集
+                                        </a>
                                     </div>
-                                    @if (in_array($dish->id, $todaysMenuDishIds, true))
-                                        <span class="rounded-md bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800">
-                                            献立に追加済み
-                                        </span>
-                                    @else
-                                        <form method="POST" action="{{ route('dishes.today-menu.store', $dish) }}">
-                                            @csrf
-                                            <button type="submit"
-                                                    class="shrink-0 rounded-md border border-teal-700 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
-                                                ＋ 献立に追加
-                                            </button>
-                                        </form>
-                                    @endif
+                                    <form method="POST" action="{{ route('dishes.cooked', $dish) }}" class="flex items-center gap-2">
+                                        @csrf
+                                        <label for="cooked_at_{{ $dish->id }}" class="sr-only">{{ $dish->name }}の調理日</label>
+                                        <input type="date" name="cooked_at" id="cooked_at_{{ $dish->id }}"
+                                               value="{{ old('cooked_at', now()->toDateString()) }}"
+                                               class="min-w-0 rounded-md border-stone-300 text-sm text-stone-700 shadow-sm focus:border-teal-600 focus:ring-teal-600">
+                                        <button type="submit"
+                                                class="shrink-0 rounded-md border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50">
+                                            日付を登録
+                                        </button>
+                                    </form>
                                 </div>
-                            </div>
-
-                            {{-- 調理記録 --}}
-                            <div class="shrink-0 space-y-2">
-                                <form method="POST" action="{{ route('dishes.cooked', $dish) }}" class="flex items-center gap-2">
-                                    @csrf
-                                    <label for="cooked_at_{{ $dish->id }}" class="sr-only">{{ $dish->name }}の調理日</label>
-                                    <input type="date" name="cooked_at" id="cooked_at_{{ $dish->id }}"
-                                           value="{{ old('cooked_at', now()->toDateString()) }}"
-                                           class="min-w-0 rounded-md border-stone-300 text-sm text-stone-700 shadow-sm focus:border-teal-600 focus:ring-teal-600">
-                                    <button type="submit"
-                                            class="shrink-0 rounded-md border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50">
-                                        日付を登録
-                                    </button>
-                                </form>
                                 @error('cooked_at')
                                     <p class="text-sm text-red-600">{{ $message }}</p>
                                 @enderror

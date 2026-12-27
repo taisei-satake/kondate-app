@@ -17,8 +17,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 調理日の記録用カスタムルート
     Route::post('/dishes/{dish}/cooked', [DishController::class, 'recordCooked'])->name('dishes.cooked');
-    Route::post('/dishes/{dish}/today-menu', [DishController::class, 'addToTodayMenu'])
-        ->name('dishes.today-menu.store');
     Route::get('/calendar', [CookingLogController::class, 'index'])->name('calendar.index');
     Route::delete('/cooking-logs/{cookingLog}', [CookingLogController::class, 'destroy'])
         ->name('dishes.cooking-logs.destroy');

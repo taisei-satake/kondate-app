@@ -8,11 +8,7 @@
 
     <div class="py-8">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-3">
-            @if (session('status'))
-                <div class="p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg shadow-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+            <x-flash-message />
 
             @php($weekdays = ['日', '月', '火', '水', '木', '金', '土'])
             @foreach ($days as $day)

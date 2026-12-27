@@ -171,9 +171,10 @@ class DishFeaturesTest extends TestCase
             ->assertSee('type="date"', false)
             ->assertSee('value="2026-12-26"', false)
             ->assertSeeText('日付を登録')
-            ->assertSeeText('＋ 献立に追加')
             ->assertDontSeeText('料理一覧には表示しないメモ')
             ->assertDontSee('https://example.com/recipe', false)
+            ->assertDontSeeText('＋ 献立に追加')
+            ->assertDontSeeText('献立に追加済み')
             ->assertDontSeeText('今日作った！')
             ->assertDontSeeText('日付を記録');
     }
@@ -221,37 +222,20 @@ class DishFeaturesTest extends TestCase
             ->assertSeeText('今日の献立はまだ登録されていません。');
     }
 
-    public function test_user_can_add_a_dish_to_todays_menu_without_duplicating_it(): void
+    public function test_record_cooked_does_not_duplicate_a_dish_for_the_same_date(): void
     {
         $this->travelTo('2026-06-14');
         $user = User::factory()->create();
-        $dish = $this->createDish($user, '今日作る料理');
+        $dish = $this->createDish($user, '今日の料理');
 
         $this->actingAs($user)
-            ->post(route('dishes.today-menu.store', $dish))
+            ->post(route('dishes.cooked', $dish), ['cooked_at' => '2026-06-14'])
             ->assertRedirect(route('dishes.index'));
 
-        $this->assertDatabaseHas('cooking_logs', [
-            'dish_id' => $dish->id,
-            'cooked_at' => '2026-06-14',
-        ]);
-
-        $this->post(route('dishes.today-menu.store', $dish))
+        $this->post(route('dishes.cooked', $dish), ['cooked_at' => '2026-06-14'])
             ->assertRedirect(route('dishes.index'));
 
         $this->assertDatabaseCount('cooking_logs', 1);
-    }
-
-    public function test_user_cannot_add_another_users_dish_to_todays_menu(): void
-    {
-        $dish = $this->createDish(User::factory()->create(), '他人の料理');
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->post(route('dishes.today-menu.store', $dish))
-            ->assertForbidden();
-
-        $this->assertDatabaseCount('cooking_logs', 0);
     }
 
     public function test_owner_can_remove_a_cooking_log_from_todays_menu(): void
