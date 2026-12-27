@@ -28,11 +28,46 @@
             @endif
 
             <section aria-labelledby="todays-menu-heading" class="rounded-lg border border-gray-100 bg-white p-5 shadow-sm">
-                <h3 id="todays-menu-heading" class="text-lg font-bold text-gray-900">今日の献立</h3>
+                <h3 id="todays-menu-heading" class="mb-2 flex items-center justify-between text-lg font-bold text-gray-900">
+                    今日の献立
+                    <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">{{ $todaysMenu->count() }}品</span>
+                </h3>
                 @forelse ($todaysMenu as $cookingLog)
-                    <p class="mt-2 text-sm text-gray-700">{{ $cookingLog->dish->name }}</p>
+                    <div class="flex items-start justify-between gap-3 border-t border-gray-100 py-3 first:border-t-0 first:pt-0 last:pb-0">
+                        <div class="min-w-0 flex-1">
+                            @if ($cookingLog->dish->memo || $cookingLog->dish->recipe_url)
+                                <details>
+                                    <summary class="cursor-pointer font-semibold text-gray-900">
+                                        {{ $cookingLog->dish->name }}
+                                    </summary>
+                                    <div class="space-y-2 pt-2">
+                                        @if ($cookingLog->dish->memo)
+                                            <p class="whitespace-pre-line text-sm text-gray-600">{{ $cookingLog->dish->memo }}</p>
+                                        @endif
+                                        @if ($cookingLog->dish->recipe_url)
+                                            <a href="{{ $cookingLog->dish->recipe_url }}" target="_blank" rel="noopener noreferrer"
+                                               class="inline-flex items-center text-xs text-indigo-600 hover:underline">
+                                                参考レシピを見る ↗
+                                            </a>
+                                        @endif
+                                    </div>
+                                </details>
+                            @else
+                                <p class="font-semibold text-gray-900">{{ $cookingLog->dish->name }}</p>
+                            @endif
+                        </div>
+                        <form method="POST" action="{{ route('dishes.today-menu.destroy', $cookingLog) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                    aria-label="{{ $cookingLog->dish->name }}を今日の献立から取り消す"
+                                    class="shrink-0 rounded-md border border-red-200 px-2 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-50">
+                                取り消す
+                            </button>
+                        </form>
+                    </div>
                 @empty
-                    <p class="mt-2 text-sm text-gray-500">今日の献立はまだ登録されていません。</p>
+                    <p class="text-sm text-gray-500">今日の献立はまだ登録されていません。</p>
                 @endforelse
             </section>
 
@@ -91,7 +126,8 @@
                                 </div>
 
                                 {{-- 料理名 --}}
-                                <div class="flex items-center gap-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-3">
                                     <h3 class="text-lg font-bold text-gray-900">
                                         {{ $dish->name }}
                                     </h3>
@@ -99,21 +135,21 @@
                                        class="text-sm font-medium text-indigo-600 hover:underline">
                                         編集
                                     </a>
-                                </div>
-
-                                {{-- メモ・レシピURL --}}
-                                @if ($dish->memo)
-                                    <p class="text-sm text-gray-600 whitespace-pre-line">{{ $dish->memo }}</p>
-                                @endif
-
-                                @if ($dish->recipe_url)
-                                    <div>
-                                        <a href="{{ $dish->recipe_url }}" target="_blank" rel="noopener noreferrer"
-                                           class="inline-flex items-center text-xs text-indigo-600 hover:underline">
-                                            参考レシピを見る ↗
-                                        </a>
                                     </div>
-                                @endif
+                                    @if (in_array($dish->id, $todaysMenuDishIds, true))
+                                        <span class="rounded-md bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800">
+                                            献立に追加済み
+                                        </span>
+                                    @else
+                                        <form method="POST" action="{{ route('dishes.today-menu.store', $dish) }}">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="shrink-0 rounded-md border border-teal-700 px-3 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-50">
+                                                ＋ 献立に追加
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </div>
 
                             {{-- 調理記録 --}}

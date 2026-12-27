@@ -46,4 +46,15 @@ class CookingLogController extends Controller
         return redirect()->route('calendar.index')
             ->with('status', '調理記録を取り消しました！');
     }
+
+    public function destroyFromTodayMenu(CookingLog $cookingLog): RedirectResponse
+    {
+        abort_if($cookingLog->dish->user_id !== Auth::id(), 403);
+        abort_unless($cookingLog->cooked_at->isToday(), 404);
+
+        $cookingLog->delete();
+
+        return redirect()->route('dishes.index')
+            ->with('status', '今日の献立から取り消しました！');
+    }
 }

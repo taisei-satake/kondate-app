@@ -40,11 +40,13 @@ class DishController extends Controller
             ->with('dish')
             ->orderBy('id')
             ->get();
+        $todaysMenuDishIds = $todaysMenu->pluck('dish_id')->all();
 
         return view('dishes.index', [
             'dishes' => $dishes,
             'showAllDishes' => $request->boolean('all'),
             'todaysMenu' => $todaysMenu,
+            'todaysMenuDishIds' => $todaysMenuDishIds,
         ]);
     }
 
@@ -80,6 +82,21 @@ class DishController extends Controller
 
         return redirect()->route('dishes.index')
             ->with('status', '料理を更新しました！');
+    }
+
+    public function addToTodayMenu(Dish $dish): RedirectResponse
+    {
+        abort_if($dish->user_id !== Auth::id(), 403);
+
+        $cookingLog = $dish->cookingLogs()->firstOrCreate([
+            'cooked_at' => today()->toDateString(),
+        ]);
+
+        $status = $cookingLog->wasRecentlyCreated
+            ? "「{$dish->name}」を今日の献立に追加しました！"
+            : "「{$dish->name}」は今日の献立に登録済みです。";
+
+        return redirect()->route('dishes.index')->with('status', $status);
     }
 
     // 調理日の記録処理

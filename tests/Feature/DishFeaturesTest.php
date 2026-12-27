@@ -158,7 +158,10 @@ class DishFeaturesTest extends TestCase
         $this->travelTo('2026-12-26');
         $user = User::factory()->create();
         $this->createDish($user, '秋冬料理', ['is_autumn' => true, 'is_winter' => true]);
-        $this->createDish($user, '通年料理');
+        $this->createDish($user, '通年料理', [
+            'memo' => '料理一覧には表示しないメモ',
+            'recipe_url' => 'https://example.com/recipe',
+        ]);
 
         $this->actingAs($user)
             ->get(route('dishes.index', ['all' => 1]))
@@ -168,16 +171,24 @@ class DishFeaturesTest extends TestCase
             ->assertSee('type="date"', false)
             ->assertSee('value="2026-12-26"', false)
             ->assertSeeText('日付を登録')
+            ->assertSeeText('＋ 献立に追加')
+            ->assertDontSeeText('料理一覧には表示しないメモ')
+            ->assertDontSee('https://example.com/recipe', false)
             ->assertDontSeeText('今日作った！')
             ->assertDontSeeText('日付を記録');
     }
 
-    public function test_today_menu_shows_the_authenticated_users_logs_for_today_only(): void
+    public function test_today_menu_shows_logs_for_today_even_if_they_were_registered_earlier(): void
     {
         $this->travelTo('2026-06-14');
         $user = User::factory()->create();
-        $todaysDish = $this->createDish($user, '季節外の今日の料理', ['is_winter' => true]);
-        $todaysDish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
+        $todaysDish = $this->createDish($user, '季節外の今日の料理', [
+            'is_winter' => true,
+            'memo' => '前日に準備した内容',
+            'recipe_url' => 'https://example.com/todays-recipe',
+        ]);
+        $todaysLog = $todaysDish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
+        $todaysLog->forceFill(['created_at' => now()->subDay()])->save();
         $yesterdaysDish = $this->createDish($user, '昨日の料理', ['is_winter' => true]);
         $yesterdaysDish->cookingLogs()->create(['cooked_at' => '2026-06-13']);
         $otherUsersDish = $this->createDish(User::factory()->create(), '他のユーザーの料理', ['is_winter' => true]);
@@ -188,6 +199,11 @@ class DishFeaturesTest extends TestCase
             ->assertOk()
             ->assertSeeText('今日の献立')
             ->assertSeeText('季節外の今日の料理')
+            ->assertSeeText('前日に準備した内容')
+            ->assertSee('https://example.com/todays-recipe', false)
+            ->assertSee(route('dishes.today-menu.destroy', $todaysLog), false)
+            ->assertSeeText('取り消す')
+            ->assertDontSeeText('メモ')
             ->assertDontSeeText('昨日の料理')
             ->assertDontSeeText('他のユーザーの料理')
             ->assertDontSeeText('今日の献立はまだ登録されていません。');
@@ -203,6 +219,79 @@ class DishFeaturesTest extends TestCase
             ->assertOk()
             ->assertSeeText('今日の献立')
             ->assertSeeText('今日の献立はまだ登録されていません。');
+    }
+
+    public function test_user_can_add_a_dish_to_todays_menu_without_duplicating_it(): void
+    {
+        $this->travelTo('2026-06-14');
+        $user = User::factory()->create();
+        $dish = $this->createDish($user, '今日作る料理');
+
+        $this->actingAs($user)
+            ->post(route('dishes.today-menu.store', $dish))
+            ->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseHas('cooking_logs', [
+            'dish_id' => $dish->id,
+            'cooked_at' => '2026-06-14',
+        ]);
+
+        $this->post(route('dishes.today-menu.store', $dish))
+            ->assertRedirect(route('dishes.index'));
+
+        $this->assertDatabaseCount('cooking_logs', 1);
+    }
+
+    public function test_user_cannot_add_another_users_dish_to_todays_menu(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '他人の料理');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('dishes.today-menu.store', $dish))
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('cooking_logs', 0);
+    }
+
+    public function test_owner_can_remove_a_cooking_log_from_todays_menu(): void
+    {
+        $this->travelTo('2026-06-14');
+        $user = User::factory()->create();
+        $dish = $this->createDish($user, '献立から外す料理');
+        $cookingLog = $dish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
+
+        $this->actingAs($user)
+            ->delete(route('dishes.today-menu.destroy', $cookingLog))
+            ->assertRedirect(route('dishes.index'))
+            ->assertSessionHas('status', '今日の献立から取り消しました！');
+
+        $this->assertDatabaseMissing('cooking_logs', ['id' => $cookingLog->id]);
+    }
+
+    public function test_user_cannot_remove_another_users_cooking_log_from_todays_menu(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '他人の献立');
+        $cookingLog = $dish->cookingLogs()->create(['cooked_at' => today()->toDateString()]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->delete(route('dishes.today-menu.destroy', $cookingLog))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('cooking_logs', ['id' => $cookingLog->id]);
+    }
+
+    public function test_today_menu_cannot_remove_a_log_for_another_date(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '別日付の料理');
+        $cookingLog = $dish->cookingLogs()->create(['cooked_at' => today()->subDay()->toDateString()]);
+
+        $this->actingAs($dish->user)
+            ->delete(route('dishes.today-menu.destroy', $cookingLog))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('cooking_logs', ['id' => $cookingLog->id]);
     }
 
     public function test_index_displays_future_and_past_cooking_dates_without_negative_days(): void
