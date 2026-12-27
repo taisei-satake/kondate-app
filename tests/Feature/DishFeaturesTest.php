@@ -153,7 +153,7 @@ class DishFeaturesTest extends TestCase
         $this->assertDatabaseCount('cooking_logs', 0);
     }
 
-    public function test_index_displays_season_badges_and_date_record_form(): void
+    public function test_index_shows_date_registration_form_without_quick_cook_button(): void
     {
         $this->travelTo('2026-12-26');
         $user = User::factory()->create();
@@ -166,7 +166,43 @@ class DishFeaturesTest extends TestCase
             ->assertSeeText('秋・冬')
             ->assertSeeText('通年')
             ->assertSee('type="date"', false)
-            ->assertSee('value="2026-12-26"', false);
+            ->assertSee('value="2026-12-26"', false)
+            ->assertSeeText('日付を登録')
+            ->assertDontSeeText('今日作った！')
+            ->assertDontSeeText('日付を記録');
+    }
+
+    public function test_today_menu_shows_the_authenticated_users_logs_for_today_only(): void
+    {
+        $this->travelTo('2026-06-14');
+        $user = User::factory()->create();
+        $todaysDish = $this->createDish($user, '季節外の今日の料理', ['is_winter' => true]);
+        $todaysDish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
+        $yesterdaysDish = $this->createDish($user, '昨日の料理', ['is_winter' => true]);
+        $yesterdaysDish->cookingLogs()->create(['cooked_at' => '2026-06-13']);
+        $otherUsersDish = $this->createDish(User::factory()->create(), '他のユーザーの料理', ['is_winter' => true]);
+        $otherUsersDish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
+
+        $this->actingAs($user)
+            ->get(route('dishes.index'))
+            ->assertOk()
+            ->assertSeeText('今日の献立')
+            ->assertSeeText('季節外の今日の料理')
+            ->assertDontSeeText('昨日の料理')
+            ->assertDontSeeText('他のユーザーの料理')
+            ->assertDontSeeText('今日の献立はまだ登録されていません。');
+    }
+
+    public function test_today_menu_shows_an_empty_message_when_no_logs_are_registered_for_today(): void
+    {
+        $this->travelTo('2026-06-14');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dishes.index'))
+            ->assertOk()
+            ->assertSeeText('今日の献立')
+            ->assertSeeText('今日の献立はまだ登録されていません。');
     }
 
     public function test_index_displays_future_and_past_cooking_dates_without_negative_days(): void

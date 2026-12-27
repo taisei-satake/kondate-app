@@ -27,6 +27,15 @@
                 </div>
             @endif
 
+            <section aria-labelledby="todays-menu-heading" class="rounded-lg border border-gray-100 bg-white p-5 shadow-sm">
+                <h3 id="todays-menu-heading" class="text-lg font-bold text-gray-900">今日の献立</h3>
+                @forelse ($todaysMenu as $cookingLog)
+                    <p class="mt-2 text-sm text-gray-700">{{ $cookingLog->dish->name }}</p>
+                @empty
+                    <p class="mt-2 text-sm text-gray-500">今日の献立はまだ登録されていません。</p>
+                @endforelse
+            </section>
+
             @if ($dishes->isEmpty())
                 <div class="bg-white p-8 rounded-lg shadow-sm text-center text-gray-500">
                     <p class="mb-4">
@@ -109,13 +118,6 @@
 
                             {{-- 調理記録 --}}
                             <div class="shrink-0 space-y-2">
-                                <form method="POST" action="{{ route('dishes.cooked', $dish) }}">
-                                    @csrf
-                                    <button type="submit"
-                                            class="w-full sm:w-auto px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
-                                        🍳 今日作った！
-                                    </button>
-                                </form>
                                 <form method="POST" action="{{ route('dishes.cooked', $dish) }}" class="flex items-center gap-2">
                                     @csrf
                                     <label for="cooked_at_{{ $dish->id }}" class="sr-only">{{ $dish->name }}の調理日</label>
@@ -124,7 +126,7 @@
                                            class="min-w-0 rounded-md border-stone-300 text-sm text-stone-700 shadow-sm focus:border-teal-600 focus:ring-teal-600">
                                     <button type="submit"
                                             class="shrink-0 rounded-md border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 transition hover:bg-teal-50">
-                                        日付を記録
+                                        日付を登録
                                     </button>
                                 </form>
                                 @error('cooked_at')

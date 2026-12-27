@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CookingLog;
 use App\Models\Dish;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,9 +34,17 @@ class DishController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
+        $todaysMenu = CookingLog::query()
+            ->whereHas('dish', fn (Builder $query) => $query->where('user_id', $user->id))
+            ->where('cooked_at', today()->toDateString())
+            ->with('dish')
+            ->orderBy('id')
+            ->get();
+
         return view('dishes.index', [
             'dishes' => $dishes,
             'showAllDishes' => $request->boolean('all'),
+            'todaysMenu' => $todaysMenu,
         ]);
     }
 
@@ -72,7 +82,7 @@ class DishController extends Controller
             ->with('status', '料理を更新しました！');
     }
 
-    // 「今日作った！」ワンタップ記録処理
+    // 調理日の記録処理
     public function recordCooked(Request $request, Dish $dish): RedirectResponse
     {
         // 他人の料理データを操作できないよう認可チェック

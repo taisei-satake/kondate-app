@@ -10,7 +10,6 @@ class CookingLog extends Model
     protected $fillable = [
         'dish_id',
         'cooked_at',
-        'note',
     ];
 
     protected function casts(): array
