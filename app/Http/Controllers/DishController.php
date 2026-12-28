@@ -82,6 +82,16 @@ class DishController extends Controller
             ->with('status', '料理を更新しました！');
     }
 
+    public function destroy(Dish $dish): RedirectResponse
+    {
+        abort_if($dish->user_id !== Auth::id(), 403);
+
+        $dish->delete();
+
+        return redirect()->route('dishes.index')
+            ->with('status', '料理を削除しました！');
+    }
+
     // 調理日の記録処理
     public function recordCooked(Request $request, Dish $dish): RedirectResponse
     {

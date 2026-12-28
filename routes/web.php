@@ -12,7 +12,7 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('dishes', DishController::class)->only([
-        'index', 'create', 'store', 'edit', 'update',
+        'index', 'create', 'store', 'edit', 'update', 'destroy',
     ]);
 
     // 調理日の記録用カスタムルート

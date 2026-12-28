@@ -321,6 +321,8 @@ class DishFeaturesTest extends TestCase
             ->assertOk()
             ->assertSee('編集前の料理')
             ->assertSee('value="肉料理"', false)
+            ->assertSee(route('dishes.destroy', $dish), false)
+            ->assertSeeText('料理を削除')
             ->assertSee('メモ');
     }
 
@@ -346,6 +348,36 @@ class DishFeaturesTest extends TestCase
             'memo' => '更新したメモ',
             'is_spring' => false,
             'is_summer' => true,
+        ]);
+    }
+
+    public function test_owner_can_delete_a_dish_and_its_cooking_logs(): void
+    {
+        $user = User::factory()->create();
+        $dish = $this->createDish($user, '削除する料理');
+        $cookingLog = $dish->cookingLogs()->create(['cooked_at' => '2026-12-28']);
+
+        $this->actingAs($user)
+            ->delete(route('dishes.destroy', $dish))
+            ->assertRedirect(route('dishes.index'))
+            ->assertSessionHas('status', '料理を削除しました！');
+
+        $this->assertDatabaseMissing('dishes', ['id' => $dish->id]);
+        $this->assertDatabaseMissing('cooking_logs', ['id' => $cookingLog->id]);
+    }
+
+    public function test_user_cannot_delete_another_users_dish(): void
+    {
+        $dish = $this->createDish(User::factory()->create(), '他人の料理');
+        $anotherUser = User::factory()->create();
+
+        $this->actingAs($anotherUser)
+            ->delete(route('dishes.destroy', $dish))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('dishes', [
+            'id' => $dish->id,
+            'name' => '他人の料理',
         ]);
     }
 
