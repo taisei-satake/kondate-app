@@ -25,7 +25,7 @@
                         @forelse ($day['cookingLogs'] as $cookingLog)
                             <div class="flex items-center justify-between gap-3">
                                 <span class="min-w-0 truncate text-sm text-gray-900">{{ $cookingLog->dish->name }}</span>
-                                <form method="POST" action="{{ route('dishes.cooking-logs.destroy', $cookingLog) }}">
+                                <form method="POST" action="{{ route('cooking-logs.destroy', $cookingLog) }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"

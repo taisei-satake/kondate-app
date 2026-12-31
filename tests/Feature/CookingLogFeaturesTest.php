@@ -53,8 +53,8 @@ class CookingLogFeaturesTest extends TestCase
         $this->actingAs($user)
             ->get(route('calendar.index'))
             ->assertOk()
-            ->assertSee(route('dishes.cooking-logs.destroy', $logToDelete), false)
-            ->assertSee(route('dishes.cooking-logs.destroy', $logToKeep), false)
+            ->assertSee(route('cooking-logs.destroy', $logToDelete), false)
+            ->assertSee(route('cooking-logs.destroy', $logToKeep), false)
             ->assertSee('取り消す');
     }
 
@@ -66,7 +66,8 @@ class CookingLogFeaturesTest extends TestCase
         $logToKeep = $dish->cookingLogs()->create(['cooked_at' => now()->toDateString()]);
 
         $this->actingAs($user)
-            ->delete(route('dishes.cooking-logs.destroy', $logToDelete))
+            ->from(route('calendar.index'))
+            ->delete(route('cooking-logs.destroy', $logToDelete))
             ->assertRedirect(route('calendar.index'))
             ->assertSessionHas('status', '調理記録を取り消しました！');
 
@@ -81,7 +82,7 @@ class CookingLogFeaturesTest extends TestCase
         $anotherUser = User::factory()->create();
 
         $this->actingAs($anotherUser)
-            ->delete(route('dishes.cooking-logs.destroy', $cookingLog))
+            ->delete(route('cooking-logs.destroy', $cookingLog))
             ->assertForbidden();
 
         $this->assertDatabaseHas('cooking_logs', ['id' => $cookingLog->id]);

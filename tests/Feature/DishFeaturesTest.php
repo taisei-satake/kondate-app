@@ -202,7 +202,7 @@ class DishFeaturesTest extends TestCase
             ->assertSeeText('季節外の今日の料理')
             ->assertSeeText('前日に準備した内容')
             ->assertSee('https://example.com/todays-recipe', false)
-            ->assertSee(route('dishes.today-menu.destroy', $todaysLog), false)
+            ->assertSee(route('cooking-logs.destroy', $todaysLog), false)
             ->assertSeeText('取り消す')
             ->assertDontSeeText('メモ')
             ->assertDontSeeText('昨日の料理')
@@ -246,9 +246,10 @@ class DishFeaturesTest extends TestCase
         $cookingLog = $dish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
 
         $this->actingAs($user)
-            ->delete(route('dishes.today-menu.destroy', $cookingLog))
+            ->from(route('dishes.index'))
+            ->delete(route('cooking-logs.destroy', $cookingLog))
             ->assertRedirect(route('dishes.index'))
-            ->assertSessionHas('status', '今日の献立から取り消しました！');
+            ->assertSessionHas('status', '調理記録を取り消しました！');
 
         $this->assertDatabaseMissing('cooking_logs', ['id' => $cookingLog->id]);
     }
@@ -260,20 +261,8 @@ class DishFeaturesTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->delete(route('dishes.today-menu.destroy', $cookingLog))
+            ->delete(route('cooking-logs.destroy', $cookingLog))
             ->assertForbidden();
-
-        $this->assertDatabaseHas('cooking_logs', ['id' => $cookingLog->id]);
-    }
-
-    public function test_today_menu_cannot_remove_a_log_for_another_date(): void
-    {
-        $dish = $this->createDish(User::factory()->create(), '別日付の料理');
-        $cookingLog = $dish->cookingLogs()->create(['cooked_at' => today()->subDay()->toDateString()]);
-
-        $this->actingAs($dish->user)
-            ->delete(route('dishes.today-menu.destroy', $cookingLog))
-            ->assertNotFound();
 
         $this->assertDatabaseHas('cooking_logs', ['id' => $cookingLog->id]);
     }

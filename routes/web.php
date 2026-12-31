@@ -6,7 +6,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('dishes.index');
+    return to_route('dishes.index');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -19,10 +19,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dishes/{dish}/cooked', [DishController::class, 'recordCooked'])->name('dishes.cooked');
     Route::get('/calendar', [CookingLogController::class, 'index'])->name('calendar.index');
     Route::delete('/cooking-logs/{cookingLog}', [CookingLogController::class, 'destroy'])
-        ->name('dishes.cooking-logs.destroy');
-    Route::delete('/today-menu/{cookingLog}', [CookingLogController::class, 'destroyFromTodayMenu'])
-        ->name('dishes.today-menu.destroy');
-
+        ->name('cooking-logs.destroy');
+        
     Route::get('/dashboard', function () {
         return to_route('dishes.index');
     })->name('dashboard');

@@ -52,7 +52,7 @@
                                 <p class="font-semibold text-gray-900">{{ $cookingLog->dish->name }}</p>
                             @endif
                         </div>
-                        <form method="POST" action="{{ route('dishes.today-menu.destroy', $cookingLog) }}">
+                        <form method="POST" action="{{ route('cooking-logs.destroy', $cookingLog) }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
