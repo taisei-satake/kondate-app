@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\CookingLog;
+use App\Models\Dish;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CookingLogController extends Controller
@@ -35,6 +37,31 @@ class CookingLogController extends Controller
         }
 
         return view('cooking-logs.index', ['days' => $days]);
+    }
+
+    public function store(Request $request, Dish $dish): RedirectResponse
+    {
+        // 他人の料理データを操作できないよう認可チェック
+        abort_if($dish->user_id !== Auth::id(), 403);
+
+        $validated = $request->validate([
+            'cooked_at' => ['nullable', 'date'],
+        ]);
+
+        $cookedAt = $validated['cooked_at'] ?? today()->toDateString();
+        $cookingLog = $dish->cookingLogs()
+            ->whereDate('cooked_at', $cookedAt)
+            ->first();
+
+        if ($cookingLog === null) {
+            $cookingLog = $dish->cookingLogs()->create(['cooked_at' => $cookedAt]);
+        }
+
+        $status = $cookingLog->wasRecentlyCreated
+            ? "「{$dish->name}」の調理日を登録しました！"
+            : "「{$dish->name}」は選択した日付ですでに登録されています。";
+
+        return redirect()->route('dishes.index')->with('status', $status);
     }
 
     public function destroy(CookingLog $cookingLog): RedirectResponse

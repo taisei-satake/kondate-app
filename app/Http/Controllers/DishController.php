@@ -92,32 +92,6 @@ class DishController extends Controller
             ->with('status', '料理を削除しました！');
     }
 
-    // 調理日の記録処理
-    public function recordCooked(Request $request, Dish $dish): RedirectResponse
-    {
-        // 他人の料理データを操作できないよう認可チェック
-        abort_if($dish->user_id !== Auth::id(), 403);
-
-        $validated = $request->validate([
-            'cooked_at' => ['nullable', 'date'],
-        ]);
-
-        $cookedAt = $validated['cooked_at'] ?? today()->toDateString();
-        $cookingLog = $dish->cookingLogs()
-            ->whereDate('cooked_at', $cookedAt)
-            ->first();
-
-        if ($cookingLog === null) {
-            $cookingLog = $dish->cookingLogs()->create(['cooked_at' => $cookedAt]);
-        }
-
-        $status = $cookingLog->wasRecentlyCreated
-            ? "「{$dish->name}」の調理日を登録しました！"
-            : "「{$dish->name}」は選択した日付ですでに登録されています。";
-
-        return redirect()->route('dishes.index')->with('status', $status);
-    }
-
     /**
      * @return array{
      *     name: string,

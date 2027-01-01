@@ -22,7 +22,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ]);
 
     // 調理日の記録用カスタムルート
-    Route::post('/dishes/{dish}/cooked', [DishController::class, 'recordCooked'])->name('cooking-logs.create');
+    Route::post('/dishes/{dish}/cooking-logs', [CookingLogController::class, 'store'])
+        ->name('dishes.cooking-logs.store');
     Route::resource('cooking-logs', CookingLogController::class)->only([
         'index', 'destroy',
     ]);
