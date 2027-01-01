@@ -132,7 +132,7 @@
                                             編集
                                         </a>
                                     </div>
-                                    <form method="POST" action="{{ route('dishes.cooked', $dish) }}" class="flex items-center gap-2">
+                                    <form method="POST" action="{{ route('cooking-logs.create', $dish) }}" class="flex items-center gap-2">
                                         @csrf
                                         <label for="cooked_at_{{ $dish->id }}" class="sr-only">{{ $dish->name }}の調理日</label>
                                         <input type="date" name="cooked_at" id="cooked_at_{{ $dish->id }}"

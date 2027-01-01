@@ -42,9 +42,9 @@
                    class="rounded-md px-4 py-2 text-sm font-semibold {{ request()->routeIs('dishes.index') ? 'bg-teal-50 text-teal-800' : 'text-stone-600 hover:bg-stone-50' }}">
                     料理一覧
                 </a>
-                <a href="{{ route('calendar.index') }}"
-                   @if (request()->routeIs('calendar.index')) aria-current="page" @endif
-                   class="rounded-md px-4 py-2 text-sm font-semibold {{ request()->routeIs('calendar.index') ? 'bg-teal-50 text-teal-800' : 'text-stone-600 hover:bg-stone-50' }}">
+                <a href="{{ route('cooking-logs.index') }}"
+                   @if (request()->routeIs('cooking-logs.index')) aria-current="page" @endif
+                   class="rounded-md px-4 py-2 text-sm font-semibold {{ request()->routeIs('cooking-logs.index') ? 'bg-teal-50 text-teal-800' : 'text-stone-600 hover:bg-stone-50' }}">
                     自炊カレンダー
                 </a>
             </nav>

@@ -34,7 +34,7 @@ class CookingLogController extends Controller
             ]);
         }
 
-        return view('calendar.index', ['days' => $days]);
+        return view('cooking-logs.index', ['days' => $days]);
     }
 
     public function destroy(CookingLog $cookingLog): RedirectResponse

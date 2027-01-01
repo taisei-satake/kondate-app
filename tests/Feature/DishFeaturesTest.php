@@ -111,7 +111,7 @@ class DishFeaturesTest extends TestCase
         $this->travelTo('2026-12-26');
         $dish = $this->createDish(User::factory()->create(), '日付指定の料理');
 
-        $response = $this->actingAs($dish->user)->post(route('dishes.cooked', $dish), [
+        $response = $this->actingAs($dish->user)->post(route('cooking-logs.create', $dish), [
             'cooked_at' => '2026-04-12',
         ]);
 
@@ -130,7 +130,7 @@ class DishFeaturesTest extends TestCase
         $dish = $this->createDish(User::factory()->create(), '今日の料理');
 
         $this->actingAs($dish->user)
-            ->post(route('dishes.cooked', $dish))
+            ->post(route('cooking-logs.create', $dish))
             ->assertRedirect(route('dishes.index'));
 
         $cookingLog = CookingLog::query()
@@ -146,7 +146,7 @@ class DishFeaturesTest extends TestCase
 
         $this->actingAs($dish->user)
             ->from(route('dishes.index'))
-            ->post(route('dishes.cooked', $dish), ['cooked_at' => 'not-a-date'])
+            ->post(route('cooking-logs.create', $dish), ['cooked_at' => 'not-a-date'])
             ->assertSessionHasErrors('cooked_at')
             ->assertRedirect(route('dishes.index'));
 
@@ -229,10 +229,10 @@ class DishFeaturesTest extends TestCase
         $dish = $this->createDish($user, '今日の料理');
 
         $this->actingAs($user)
-            ->post(route('dishes.cooked', $dish), ['cooked_at' => '2026-06-14'])
+            ->post(route('cooking-logs.create', $dish), ['cooked_at' => '2026-06-14'])
             ->assertRedirect(route('dishes.index'));
 
-        $this->post(route('dishes.cooked', $dish), ['cooked_at' => '2026-06-14'])
+        $this->post(route('cooking-logs.create', $dish), ['cooked_at' => '2026-06-14'])
             ->assertRedirect(route('dishes.index'));
 
         $this->assertDatabaseCount('cooking_logs', 1);
@@ -290,7 +290,7 @@ class DishFeaturesTest extends TestCase
         $anotherUser = User::factory()->create();
 
         $this->actingAs($anotherUser)
-            ->post(route('dishes.cooked', $dish), ['cooked_at' => '2026-04-12'])
+            ->post(route('cooking-logs.create', $dish), ['cooked_at' => '2026-04-12'])
             ->assertForbidden();
 
         $this->assertDatabaseCount('cooking_logs', 0);

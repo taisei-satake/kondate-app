@@ -5,6 +5,12 @@ use App\Http\Controllers\DishController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+/* 
+現状の設計では、トップページは認証が必要な料理一覧ページにリダイレクトするため、
+Route::middleware(['auth', 'verified']の外に書いても中に書いても同じ挙動になるが、
+トップページの挙動を説明する上では、
+Route::middleware(['auth', 'verified']の外に書く方が自然
+*/
 Route::get('/', function () {
     return to_route('dishes.index');
 });
@@ -16,11 +22,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ]);
 
     // 調理日の記録用カスタムルート
-    Route::post('/dishes/{dish}/cooked', [DishController::class, 'recordCooked'])->name('dishes.cooked');
-    Route::get('/calendar', [CookingLogController::class, 'index'])->name('calendar.index');
-    Route::delete('/cooking-logs/{cookingLog}', [CookingLogController::class, 'destroy'])
-        ->name('cooking-logs.destroy');
+    Route::post('/dishes/{dish}/cooked', [DishController::class, 'recordCooked'])->name('cooking-logs.create');
+    Route::resource('cooking-logs', CookingLogController::class)->only([
+        'index', 'destroy',
+    ]);
         
+    // 標準で用意されているダッシュボードのルートを料理一覧ページにリダイレクト
     Route::get('/dashboard', function () {
         return to_route('dishes.index');
     })->name('dashboard');

@@ -25,9 +25,9 @@ class CookingLogFeaturesTest extends TestCase
         $this->createDishWithLog(User::factory()->create(), '他のユーザーの料理', '2026-06-14');
 
         $this->actingAs($user)
-            ->get(route('calendar.index'))
+            ->get(route('cooking-logs.index'))
             ->assertOk()
-            ->assertSee(route('calendar.index'), false)
+            ->assertSee(route('cooking-logs.index'), false)
             ->assertSeeTextInOrder([
                 '2026/06/07（日）',
                 '2026/06/14（日）',
@@ -51,7 +51,7 @@ class CookingLogFeaturesTest extends TestCase
         $logToKeep = $dish->cookingLogs()->create(['cooked_at' => '2026-06-14']);
 
         $this->actingAs($user)
-            ->get(route('calendar.index'))
+            ->get(route('cooking-logs.index'))
             ->assertOk()
             ->assertSee(route('cooking-logs.destroy', $logToDelete), false)
             ->assertSee(route('cooking-logs.destroy', $logToKeep), false)
@@ -66,9 +66,9 @@ class CookingLogFeaturesTest extends TestCase
         $logToKeep = $dish->cookingLogs()->create(['cooked_at' => now()->toDateString()]);
 
         $this->actingAs($user)
-            ->from(route('calendar.index'))
+            ->from(route('cooking-logs.index'))
             ->delete(route('cooking-logs.destroy', $logToDelete))
-            ->assertRedirect(route('calendar.index'))
+            ->assertRedirect(route('cooking-logs.index'))
             ->assertSessionHas('status', '調理記録を取り消しました！');
 
         $this->assertDatabaseMissing('cooking_logs', ['id' => $logToDelete->id]);
